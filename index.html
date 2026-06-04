@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Celebration</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:linear-gradient(135deg,#ff758c,#ff7eb3);
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.page{
+text-align:center;
+background:white;
+padding:30px;
+border-radius:20px;
+width:400px;
+box-shadow:0 0 20px rgba(0,0,0,0.2);
+z-index:10;
+}
+
+input{
+width:90%;
+padding:12px;
+margin:10px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+button{
+padding:12px 25px;
+border:none;
+background:#ff4081;
+color:white;
+font-size:16px;
+border-radius:10px;
+cursor:pointer;
+}
+
+button:hover{
+background:#e91e63;
+}
+
+#celebrationPage{
+display:none;
+position:absolute;
+width:100%;
+height:100%;
+background:black;
+overflow:hidden;
+}
+
+canvas{
+position:absolute;
+width:100%;
+height:100%;
+}
+
+.content{
+position:relative;
+z-index:10;
+text-align:center;
+color:white;
+padding-top:30px;
+}
+
+.photo{
+width:180px;
+height:180px;
+object-fit:cover;
+border-radius:50%;
+border:5px solid gold;
+animation:spin 8s linear infinite;
+}
+
+@keyframes spin{
+from{transform:rotate(0deg);}
+to{transform:rotate(360deg);}
+}
+
+.cake{
+font-size:120px;
+animation:bounce 1.5s infinite;
+}
+
+@keyframes bounce{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-15px);}
+}
+
+.balloon{
+position:absolute;
+bottom:-150px;
+width:70px;
+height:90px;
+border-radius:50%;
+animation:float 10s infinite linear;
+}
+
+.balloon::after{
+content:"";
+position:absolute;
+width:2px;
+height:80px;
+background:white;
+left:50%;
+top:90px;
+}
+
+@keyframes float{
+from{
+transform:translateY(0);
+}
+to{
+transform:translateY(-120vh);
+}
+}
+</style>
+</head>
+<body>
+
+<!-- Page 1 -->
+
+<div class="page" id="formPage">
+<h1>🎂 Birthday Celebration 🎂</h1>
+
+<br>
+
+<input type="text" id="name" placeholder="Enter Name">
+
+<input type="date" id="birthdate">
+
+<input type="file" id="photo" accept="image/*">
+
+<br><br>
+
+<button onclick="startCelebration()">
+Celebrate 🎉
+</button>
+</div>
+
+<!-- Page 2 -->
+
+<div id="celebrationPage">
+
+<canvas id="fireworks"></canvas>
+
+<div class="content">
+
+<img id="birthdayPhoto" class="photo">
+
+<br><br>
+
+<div class="cake">
+🎂
+</div>
+
+<h1 id="greeting"></h1>
+
+<h2 id="age"></h2>
+
+<br>
+
+<h2>
+🎉 Congratulations! 🎉
+</h2>
+
+<p>
+May your birthday be filled with happiness,
+success and wonderful memories!
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+function startCelebration(){
+
+let name=document.getElementById("name").value;
+let birthdate=document.getElementById("birthdate").value;
+let photo=document.getElementById("photo").files[0];
+
+if(!name || !birthdate || !photo){
+alert("Please fill all fields.");
+return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(e){
+
+let age=
+new Date().getFullYear()-
+new Date(birthdate).getFullYear();
+
+document.getElementById("birthdayPhoto").src=
+e.target.result;
+
+document.getElementById("greeting").innerHTML=
+"🎂 Happy Birthday " + name + "!";
+
+document.getElementById("age").innerHTML=
+"You are now " + age + " years old!";
+
+document.getElementById("formPage").style.display="none";
+document.getElementById("celebrationPage").style.display="block";
+
+createBalloons();
+startFireworks();
+};
+
+reader.readAsDataURL(photo);
+}
+
+function createBalloons(){
+
+for(let i=0;i<20;i++){
+
+let balloon=document.createElement("div");
+
+balloon.className="balloon";
+
+balloon.style.left=Math.random()*100+"%";
+
+balloon.style.background=
+`hsl(${Math.random()*360},100%,50%)`;
+
+balloon.style.animationDuration=
+(5+Math.random()*5)+"s";
+
+document.getElementById("celebrationPage")
+.appendChild(balloon);
+}
+}
+
+function startFireworks(){
+
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+function createFirework(){
+
+let x=Math.random()*canvas.width;
+let y=Math.random()*canvas.height/2;
+
+for(let i=0;i<120;i++){
+
+particles.push({
+x:x,
+y:y,
+dx:(Math.random()-0.5)*10,
+dy:(Math.random()-0.5)*10,
+life:100
+});
+}
+}
+
+function animate(){
+
+ctx.fillStyle="rgba(0,0,0,0.15)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+particles.forEach((p,index)=>{
+
+p.x+=p.dx;
+p.y+=p.dy;
+p.life--;
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,3,0,Math.PI*2);
+
+ctx.fillStyle=
+`hsl(${Math.random()*360},100%,50%)`;
+
+ctx.fill();
+
+if(p.life<=0){
+particles.splice(index,1);
+}
+});
+
+requestAnimationFrame(animate);
+}
+
+setInterval(createFirework,800);
+
+animate();
+}
+</script>
+
+</body>
+</html>
